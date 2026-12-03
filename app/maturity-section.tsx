@@ -6,7 +6,6 @@ import { generateMaturityNarrative } from "@/app/maturity-actions";
 import {
   AREAS,
   STAGE_LABELS,
-  buildActions,
   buildNarrative,
   scoreAnswers,
   type Answers,
@@ -17,16 +16,24 @@ import { ArrowRightIcon, CheckIcon, GaugeIcon, ShieldIcon, TrendIcon } from "@/a
 
 type Phase = "intro" | "quiz" | "result";
 
+/** Whether the model narrative is pending, done, or unavailable (no key / failed). */
+type AiStatus = "idle" | "loading" | "ready" | "unavailable";
+
 const letters = ["A", "B", "C", "D"];
 
-export function MaturitySection() {
+/** Wait before revealing the skeleton, so a fast response never flashes one. */
+const SKELETON_DELAY_MS = 180;
+
+export function MaturitySection({ aiEnabled }: { aiEnabled: boolean }) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [profile, setProfile] = useState<MaturityProfile | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiStatus>("idle");
   const [aiNarrative, setAiNarrative] = useState<string | null>(null);
   const [aiActions, setAiActions] = useState<string[] | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [showSkeleton, setShowSkeleton] = useState(false);
+  const [, startTransition] = useTransition();
 
   const questionRef = useRef<HTMLHeadingElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
@@ -38,22 +45,24 @@ export function MaturitySection() {
     if (phase === "result") resultRef.current?.focus();
   }, [phase, index]);
 
-  const start = () => {
-    setAnswers({});
-    setIndex(0);
-    setProfile(null);
-    setAiNarrative(null);
-    setAiActions(null);
-    setPhase("quiz");
-  };
+  useEffect(() => {
+    if (aiStatus !== "loading") {
+      setShowSkeleton(false);
+      return;
+    }
 
-  const restart = () => {
+    const timer = setTimeout(() => setShowSkeleton(true), SKELETON_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [aiStatus]);
+
+  const reset = (nextPhase: Phase) => {
     setAnswers({});
     setIndex(0);
     setProfile(null);
+    setAiStatus("idle");
     setAiNarrative(null);
     setAiActions(null);
-    setPhase("intro");
+    setPhase(nextPhase);
   };
 
   const choose = (value: number) => {
@@ -68,11 +77,20 @@ export function MaturitySection() {
     setProfile(scoreAnswers(next));
     setPhase("result");
 
+    if (!aiEnabled) return;
+
+    setAiStatus("loading");
     startTransition(async () => {
       const result = await generateMaturityNarrative(next);
-      if (!result) return;
+
+      if (!result) {
+        setAiStatus("unavailable");
+        return;
+      }
+
       setAiNarrative(result.narrative);
       setAiActions(result.actions);
+      setAiStatus("ready");
     });
   };
 
@@ -129,7 +147,7 @@ export function MaturitySection() {
         <div className="lg:col-span-7">
           <div className="rounded-2xl border border-white/10 bg-paper p-6 text-graphite shadow-[0_40px_120px_-60px_rgba(0,0,0,0.8)] sm:p-8">
             {phase === "intro" ? (
-              <IntroPanel onStart={start} />
+              <IntroPanel onStart={() => reset("quiz")} />
             ) : phase === "quiz" ? (
               <QuizPanel
                 area={area}
@@ -144,11 +162,10 @@ export function MaturitySection() {
               <ResultPanel
                 profile={profile}
                 narrative={aiNarrative ?? buildNarrative(profile)}
-                isAiNarrative={Boolean(aiNarrative)}
-                actions={aiActions ?? buildActions(profile)}
-                showActions={Boolean(aiActions)}
-                isPending={isPending}
-                onRestart={restart}
+                aiStatus={aiStatus}
+                aiActions={aiActions}
+                showSkeleton={showSkeleton}
+                onRestart={() => reset("intro")}
                 resultRef={resultRef}
               />
             ) : null}
@@ -191,7 +208,7 @@ function IntroPanel({ onStart }: { onStart: () => void }) {
       <button
         type="button"
         onClick={onStart}
-        className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-sm font-medium text-paper transition-colors hover:bg-[#7220c4]"
+        className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-sm font-medium text-paper transition-colors hover:bg-accent-strong"
       >
         Start the maturity check
         <ArrowRightIcon />
@@ -311,11 +328,13 @@ function QuizPanel({
 
 type ResultPanelProps = {
   profile: MaturityProfile;
+  /** Deterministic text, or the model narrative once it arrives. */
   narrative: string;
-  isAiNarrative: boolean;
-  actions: string[];
-  showActions: boolean;
-  isPending: boolean;
+  aiStatus: AiStatus;
+  /** Null until the model responds; the deterministic fallback needs no action list. */
+  aiActions: string[] | null;
+  /** Drives the shimmer only; the placeholder itself shows while loading. */
+  showSkeleton: boolean;
   onRestart: () => void;
   resultRef: RefObject<HTMLHeadingElement | null>;
 };
@@ -323,13 +342,15 @@ type ResultPanelProps = {
 function ResultPanel({
   profile,
   narrative,
-  isAiNarrative,
-  actions,
-  showActions,
-  isPending,
+  aiStatus,
+  aiActions,
+  showSkeleton,
   onRestart,
   resultRef,
 }: ResultPanelProps) {
+  const isLoading = aiStatus === "loading";
+  const isAiNarrative = aiStatus === "ready";
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -373,14 +394,23 @@ function ResultPanel({
         })}
       </ol>
 
-      <div className="mt-6 rounded-xl border border-mist bg-mist/30 p-4">
+      <div
+        className="mt-6 rounded-xl border border-mist bg-mist/30 p-4"
+        aria-busy={isLoading || undefined}
+        aria-live="polite"
+      >
         <p className="text-[0.55rem] font-medium tracking-[0.16em] text-muted uppercase">
-          {isAiNarrative ? "AI-written summary" : "Summary"}
+          {isLoading ? "Analysing your responses" : isAiNarrative ? "AI-written summary" : "Summary"}
         </p>
-        <p className="mt-2 text-[0.9rem] leading-relaxed text-graphite">{narrative}</p>
-        {isPending ? (
-          <p className="mt-2 text-xs text-muted">Refining this summary…</p>
-        ) : null}
+        {isLoading ? (
+          <div aria-hidden="true" className="mt-2.5 space-y-2">
+            <SkeletonLine width="w-full" pulse={showSkeleton} />
+            <SkeletonLine width="w-11/12" pulse={showSkeleton} />
+            <SkeletonLine width="w-4/5" pulse={showSkeleton} />
+          </div>
+        ) : (
+          <p className="mt-2 text-[0.9rem] leading-relaxed text-graphite">{narrative}</p>
+        )}
       </div>
 
       <div className="mt-6">
@@ -428,13 +458,24 @@ function ResultPanel({
         </ol>
       </div>
 
-      {showActions ? (
+      {isLoading ? (
+        <div className="mt-6" aria-hidden="true">
+          <p className="text-[0.55rem] font-medium tracking-[0.16em] text-muted uppercase">
+            Suggested next steps
+          </p>
+          <div className="mt-2 space-y-2">
+            <SkeletonLine width="w-10/12" pulse={showSkeleton} />
+            <SkeletonLine width="w-9/12" pulse={showSkeleton} />
+            <SkeletonLine width="w-11/12" pulse={showSkeleton} />
+          </div>
+        </div>
+      ) : aiActions ? (
         <div className="mt-6">
           <p className="text-[0.55rem] font-medium tracking-[0.16em] text-muted uppercase">
             Suggested next steps
           </p>
           <ul className="mt-2 space-y-2">
-            {actions.map((action) => (
+            {aiActions.map((action) => (
               <li key={action} className="flex gap-2.5 text-[0.82rem] leading-relaxed text-graphite">
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
                 {action}
@@ -478,5 +519,13 @@ function ResultPanel({
         </button>
       </div>
     </div>
+  );
+}
+
+function SkeletonLine({ width, pulse }: { width: string; pulse: boolean }) {
+  return (
+    <div
+      className={`h-3 rounded bg-muted/20 ${width} ${pulse ? "animate-pulse" : ""}`}
+    />
   );
 }

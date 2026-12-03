@@ -3,12 +3,14 @@
 @theme {
   --color-midnight: #170430;
   --color-accent: #8427e2;
+  --color-accent-strong: #7220c4;
   --color-accent-soft: #f3ebfd;
   --color-mist: #e1ebeb;
   --color-ink: #000000;
   --color-graphite: #232323;
   --color-muted: #666766;
   --color-paper: #ffffff;
+  --color-danger: #b3243b;
 }
 
 @theme inline {

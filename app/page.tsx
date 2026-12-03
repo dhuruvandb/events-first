@@ -10,6 +10,9 @@ import { SiteHeader } from "@/app/site-header";
 import { SpeakersSection } from "@/app/speakers-section";
 import { TakeawaysSection } from "@/app/takeaways-section";
 
+/** Decided on the server so the client knows whether to show a loading state. */
+const aiEnabled = Boolean(process.env.AI_API_KEY ?? process.env.OPENAI_API_KEY);
+
 export default function Home() {
   return (
     <InvitationProvider>
@@ -17,7 +20,7 @@ export default function Home() {
       <main id="main" className="flex-1">
         <HeroSection />
         <OverviewSection />
-        <MaturitySection />
+        <MaturitySection aiEnabled={aiEnabled} />
         <TakeawaysSection />
         <SpeakersSection />
         <AgendaSection />

@@ -23,6 +23,18 @@ All non-route modules are co-located in `app/`:
 - `app/invitation-*.tsx` — modal provider, form and CTA button
 - `app/globals.css` — brand tokens (`midnight`, `accent`, `mist`, `graphite`, `muted`) and base styles
 
+## Metadata and the share card
+
+`metadataBase` is derived from `NEXT_PUBLIC_SITE_URL`, because Open Graph and Twitter
+images must be absolute URLs. Without it Next warns at build time and falls back to
+`http://localhost:3000`, which produces a broken preview once deployed.
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://your-deployment.example.com
+```
+
+After deploying, verify the card with LinkedIn Post Inspector.
+
 ## Invitation form
 
 The registration destination is not final yet. The form posts JSON to
@@ -50,8 +62,10 @@ It is deliberately split so the feature can never be wrong or unavailable:
   rewrite the narrative and suggest three next steps. It returns `null` when no key is configured
   or the call fails, and the UI keeps the deterministic text it already rendered.
 - [`app/maturity-section.tsx`](./app/maturity-section.tsx) — the client-side flow: intro → eight
-  questions → profile. The deterministic profile renders instantly; the AI narrative replaces it
-  when it arrives.
+  questions → profile. Stage, ladder and area scores are computed locally and render instantly.
+  When a model key is configured, the summary shows a loading placeholder and swaps in the model
+  narrative once; without one, the deterministic summary is final. The key is detected on the
+  server and passed down as `aiEnabled`, so the client never shows a pointless spinner.
 
 Enable the model-backed narrative with any OpenAI-compatible endpoint. DeepSeek is the
 default (see `.env.local`):

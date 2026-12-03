@@ -1,7 +1,35 @@
 import { event } from "@/app/event-content";
 import { RequestInvitationButton } from "@/app/request-invitation-button";
 import { SectionHeading } from "@/app/section-heading";
-import { ArrowUpRightIcon, CheckIcon, GlobeIcon, MailIcon, PhoneIcon } from "@/app/ui-icons";
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  GlobeIcon,
+  MailIcon,
+  PhoneIcon,
+} from "@/app/ui-icons";
+
+const contactLinks = [
+  {
+    label: "Email",
+    display: event.contact.email,
+    href: `mailto:${event.contact.email}`,
+    icon: MailIcon,
+  },
+  {
+    label: "Phone",
+    display: event.contact.phone,
+    href: `tel:${event.contact.phoneHref}`,
+    icon: PhoneIcon,
+  },
+  {
+    label: "Website",
+    display: event.contact.website,
+    href: event.contact.websiteHref,
+    icon: GlobeIcon,
+    external: true,
+  },
+];
 
 export function AboutSection() {
   const { contact } = event;
@@ -50,63 +78,32 @@ export function AboutSection() {
             </p>
 
             <ul className="mt-6 space-y-2.5">
-              <li>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-mist/60"
-                >
-                  <span className="inline-flex size-9 items-center justify-center rounded-full border border-mist text-accent">
-                    <MailIcon className="size-4" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[0.56rem] font-medium tracking-[0.18em] text-muted uppercase">
-                      Email
+              {contactLinks.map(({ label, display, href, icon: Icon, external }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    {...(external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-mist/60"
+                  >
+                    <span className="inline-flex size-9 items-center justify-center rounded-full border border-mist text-accent">
+                      <Icon className="size-4" />
                     </span>
-                    <span className="block truncate text-[0.88rem] font-medium text-graphite group-hover:text-accent">
-                      {contact.email}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[0.56rem] font-medium tracking-[0.18em] text-muted uppercase">
+                        {label}
+                      </span>
+                      <span className="block truncate text-[0.88rem] font-medium text-graphite group-hover:text-accent">
+                        {display}
+                      </span>
                     </span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`tel:${contact.phoneHref}`}
-                  className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-mist/60"
-                >
-                  <span className="inline-flex size-9 items-center justify-center rounded-full border border-mist text-accent">
-                    <PhoneIcon className="size-4" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[0.56rem] font-medium tracking-[0.18em] text-muted uppercase">
-                      Phone
-                    </span>
-                    <span className="block text-[0.88rem] font-medium text-graphite group-hover:text-accent">
-                      {contact.phone}
-                    </span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={contact.websiteHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-mist/60"
-                >
-                  <span className="inline-flex size-9 items-center justify-center rounded-full border border-mist text-accent">
-                    <GlobeIcon className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.56rem] font-medium tracking-[0.18em] text-muted uppercase">
-                      Website
-                    </span>
-                    <span className="block text-[0.88rem] font-medium text-graphite group-hover:text-accent">
-                      {contact.website}
-                    </span>
-                  </span>
-                  <ArrowUpRightIcon className="size-4 shrink-0 text-muted" />
-                </a>
-              </li>
+                    {external ? (
+                      <ArrowUpRightIcon className="size-4 shrink-0 text-muted" />
+                    ) : null}
+                  </a>
+                </li>
+              ))}
             </ul>
 
             <RequestInvitationButton

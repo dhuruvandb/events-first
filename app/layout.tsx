@@ -13,7 +13,15 @@ const title = "Capital Governance Forum UAE | IFS Copperleaf";
 const description =
   "An invitation-only executive roundtable in Abu Dhabi on 27 January 2027, exploring how asset-intensive organisations connect strategy, risk and value to their capital plans.";
 
+/**
+ * Absolute URLs are required for Open Graph and Twitter images to resolve.
+ * Set NEXT_PUBLIC_SITE_URL to the deployed origin; the localhost fallback keeps
+ * `next build` working without one.
+ */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title,
   description,
   applicationName: "Capital Governance Forum UAE",
@@ -35,7 +43,7 @@ export const metadata: Metadata = {
       {
         // Share card artwork: midnight field, violet sunburst, event title.
         // Declared size is omitted so platforms use the file's intrinsic ratio.
-        url: "/image.png",
+        url: "/og-image.png",
         alt: "Capital Governance Forum UAE — invitation-only executive roundtable, Abu Dhabi, 27 January 2027",
       },
     ],
@@ -44,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/image.png"],
+    images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
 };

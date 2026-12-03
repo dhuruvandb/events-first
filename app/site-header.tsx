@@ -11,6 +11,8 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    // Reset when Activity hides this route (Cache Components), so the menu
+    // never reappears open on return.
     return () => setMenuOpen(false);
   }, []);
 
@@ -34,10 +36,10 @@ export function SiteHeader() {
             className="rounded-sm"
             aria-label="Capital Governance Forum UAE — back to top"
           >
-            <Logo tone="light" />
+            <Logo priority />
           </a>
           <span aria-hidden="true" className="hidden h-9 w-px bg-paper/20 xl:block" />
-          <PartnerLogo tone="light" className="hidden xl:flex" />
+          <PartnerLogo className="hidden xl:flex" />
         </div>
 
         <nav aria-label="Forum sections" className="hidden lg:block">

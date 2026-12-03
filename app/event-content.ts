@@ -1,5 +1,3 @@
-export type Sector = "Energy" | "Water" | "Transport" | "Ports" | "Oil & Gas" | "Other";
-
 export type Speaker = {
   id: string;
   role: string;
@@ -198,11 +196,11 @@ export const agenda: AgendaItem[] = [
   },
 ];
 
-export const sectors: Sector[] = [
+export const sectors = [
   "Energy",
   "Water",
   "Transport",
   "Ports",
   "Oil & Gas",
   "Other",
-];
+] as const;

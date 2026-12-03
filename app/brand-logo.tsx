@@ -4,21 +4,24 @@ import { partner } from "@/app/event-content";
 
 type LogoProps = {
   className?: string;
-  /** Use "light" on dark backgrounds; the mark is purple, so it sits on a white plate. */
-  tone?: "dark" | "light";
+  priority?: boolean;
 };
 
-export function Logo({ className = "", tone = "dark" }: LogoProps) {
-  const plate = tone === "light" ? "bg-white px-2.5 py-1.5" : "bg-transparent";
-
+/**
+ * The lockup is purple artwork, so it always sits on a white plate — both
+ * placements (header and footer) are midnight.
+ */
+export function Logo({ className = "", priority = false }: LogoProps) {
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-md ${plate} ${className}`}>
+    <span
+      className={`inline-flex shrink-0 items-center rounded-md bg-white px-2.5 py-1.5 ${className}`}
+    >
       <Image
         src="/ifs-copper-leaf.png"
         alt="IFS Copperleaf"
         width={600}
         height={136}
-        priority
+        priority={priority}
         className="h-5 w-auto sm:h-6"
       />
     </span>
@@ -27,20 +30,17 @@ export function Logo({ className = "", tone = "dark" }: LogoProps) {
 
 type PartnerLogoProps = {
   className?: string;
-  tone?: "dark" | "light";
 };
 
 /**
  * Placeholder slot for the co-host lockup (Accenture, approval pending).
  * Toggle visibility from `partner.enabled` in app/event-content.ts.
  */
-export function PartnerLogo({ className = "", tone = "dark" }: PartnerLogoProps) {
+export function PartnerLogo({ className = "" }: PartnerLogoProps) {
   if (!partner.enabled) return null;
 
-  const ink = tone === "light" ? "text-paper/80" : "text-muted";
-
   return (
-    <span className={`inline-flex flex-col gap-1 leading-none ${ink} ${className}`}>
+    <span className={`inline-flex flex-col gap-1 leading-none text-paper/80 ${className}`}>
       <span className="text-[0.55rem] font-medium tracking-[0.2em] uppercase opacity-70">
         {partner.label}
       </span>

@@ -2,18 +2,16 @@
 
 import type { ReactNode } from "react";
 
-import { useInvitation } from "@/app/invitation-provider";
+import { useRequestInvitation } from "@/app/invitation-provider";
 import { ArrowRightIcon } from "@/app/ui-icons";
 
-type Variant = "solid" | "compact" | "outline" | "light";
+type Variant = "solid" | "compact" | "outline";
 
 const variantClasses: Record<Variant, string> = {
-  solid: "bg-accent px-7 py-4 text-sm text-paper hover:bg-[#7220c4]",
-  compact: "bg-accent px-4 py-2.5 text-[0.8rem] text-paper hover:bg-[#7220c4]",
+  solid: "bg-accent px-7 py-4 text-sm text-paper hover:bg-accent-strong",
+  compact: "bg-accent px-4 py-2.5 text-[0.8rem] text-paper hover:bg-accent-strong",
   outline:
     "border border-midnight/15 bg-paper px-7 py-4 text-sm text-midnight hover:border-midnight hover:bg-mist/40",
-  light:
-    "border border-paper/25 px-7 py-4 text-sm text-paper hover:border-paper/60 hover:bg-paper/10",
 };
 
 type RequestInvitationButtonProps = {
@@ -29,7 +27,7 @@ export function RequestInvitationButton({
   className = "",
   showArrow = true,
 }: RequestInvitationButtonProps) {
-  const { open } = useInvitation();
+  const open = useRequestInvitation();
 
   return (
     <button

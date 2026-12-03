@@ -46,7 +46,7 @@ const inputClasses =
   "h-12 w-full rounded-lg border border-mist bg-paper px-3.5 text-base text-graphite transition-colors placeholder:text-muted/60 hover:border-muted/40 focus:border-accent";
 const labelClasses =
   "mb-2 block text-[0.65rem] font-medium tracking-[0.16em] text-muted uppercase";
-const errorClasses = "mt-1.5 text-xs text-[#b3243b]";
+const errorClasses = "mt-1.5 text-xs text-danger";
 
 function validate(values: FormValues): FieldErrors {
   const errors: FieldErrors = {};
@@ -88,17 +88,11 @@ export function InvitationForm() {
 
   const fieldId = (name: string) => `${formId}-${name}`;
 
-  const update = (name: keyof FormValues, value: string) => {
-    setValues((current) => {
-      const next: FormValues = { ...current };
-      next[name] = value;
-      return next;
-    });
-
-    if (name === "website") return;
-
+  const update = (name: FieldName, value: string) => {
+    setValues((current) => ({ ...current, [name]: value }));
     setErrors((current) => {
       if (!current[name]) return current;
+
       const next = { ...current };
       delete next[name];
       return next;
@@ -216,7 +210,7 @@ export function InvitationForm() {
         <div className="mt-6 flex flex-col gap-3">
           <a
             href={mailtoHref}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-[#7220c4]"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-accent-strong"
           >
             <MailIcon className="size-4" />
             Email {event.contact.name}
@@ -248,160 +242,76 @@ export function InvitationForm() {
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor={fieldId("fullName")} className={labelClasses}>
-            Full name
-          </label>
-          <input
-            id={fieldId("fullName")}
-            name="fullName"
-            type="text"
-            autoComplete="name"
-            placeholder="Your full name"
-            value={values.fullName}
-            onChange={(changeEvent) => update("fullName", changeEvent.target.value)}
-            aria-invalid={errors.fullName ? true : undefined}
-            aria-describedby={errors.fullName ? fieldId("fullName-error") : undefined}
-            className={`${inputClasses} ${errors.fullName ? "border-[#b3243b]" : ""}`}
-          />
-          {errors.fullName ? (
-            <p id={fieldId("fullName-error")} className={errorClasses}>
-              {errors.fullName}
-            </p>
-          ) : null}
-        </div>
-
-        <div>
-          <label htmlFor={fieldId("jobTitle")} className={labelClasses}>
-            Job title
-          </label>
-          <input
-            id={fieldId("jobTitle")}
-            name="jobTitle"
-            type="text"
-            autoComplete="organization-title"
-            placeholder="e.g. VP Capital Planning"
-            value={values.jobTitle}
-            onChange={(changeEvent) => update("jobTitle", changeEvent.target.value)}
-            aria-invalid={errors.jobTitle ? true : undefined}
-            aria-describedby={errors.jobTitle ? fieldId("jobTitle-error") : undefined}
-            className={`${inputClasses} ${errors.jobTitle ? "border-[#b3243b]" : ""}`}
-          />
-          {errors.jobTitle ? (
-            <p id={fieldId("jobTitle-error")} className={errorClasses}>
-              {errors.jobTitle}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor={fieldId("organization")} className={labelClasses}>
-          Organisation
-        </label>
-        <input
-          id={fieldId("organization")}
-          name="organization"
-          type="text"
-          autoComplete="organization"
-          placeholder="Company or public sector body"
-          value={values.organization}
-          onChange={(changeEvent) => update("organization", changeEvent.target.value)}
-          aria-invalid={errors.organization ? true : undefined}
-          aria-describedby={errors.organization ? fieldId("organization-error") : undefined}
-          className={`${inputClasses} ${errors.organization ? "border-[#b3243b]" : ""}`}
+        <TextField
+          id={fieldId("fullName")}
+          name="fullName"
+          label="Full name"
+          autoComplete="name"
+          placeholder="Your full name"
+          value={values.fullName}
+          error={errors.fullName}
+          onChange={(value) => update("fullName", value)}
         />
-        {errors.organization ? (
-          <p id={fieldId("organization-error")} className={errorClasses}>
-            {errors.organization}
-          </p>
-        ) : null}
+        <TextField
+          id={fieldId("jobTitle")}
+          name="jobTitle"
+          label="Job title"
+          autoComplete="organization-title"
+          placeholder="e.g. VP Capital Planning"
+          value={values.jobTitle}
+          error={errors.jobTitle}
+          onChange={(value) => update("jobTitle", value)}
+        />
       </div>
 
-      <div>
-        <label htmlFor={fieldId("sector")} className={labelClasses}>
-          Sector
-        </label>
-        <div className="relative">
-          <select
-            id={fieldId("sector")}
-            name="sector"
-            value={values.sector}
-            onChange={(changeEvent) => update("sector", changeEvent.target.value)}
-            aria-invalid={errors.sector ? true : undefined}
-            aria-describedby={errors.sector ? fieldId("sector-error") : undefined}
-            className={`${inputClasses} appearance-none pr-10 ${errors.sector ? "border-[#b3243b]" : ""}`}
-          >
-            <option value="">Select your sector</option>
-            {sectors.map((sector) => (
-              <option key={sector} value={sector}>
-                {sector}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted" />
-        </div>
-        {errors.sector ? (
-          <p id={fieldId("sector-error")} className={errorClasses}>
-            {errors.sector}
-          </p>
-        ) : null}
-      </div>
+      <TextField
+        id={fieldId("organization")}
+        name="organization"
+        label="Organisation"
+        autoComplete="organization"
+        placeholder="Company or public sector body"
+        value={values.organization}
+        error={errors.organization}
+        onChange={(value) => update("organization", value)}
+      />
+
+      <SelectField
+        id={fieldId("sector")}
+        name="sector"
+        label="Sector"
+        placeholder="Select your sector"
+        options={sectors}
+        value={values.sector}
+        error={errors.sector}
+        onChange={(value) => update("sector", value)}
+      />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor={fieldId("email")} className={labelClasses}>
-            Work email
-          </label>
-          <input
-            id={fieldId("email")}
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="name@company.com"
-            value={values.email}
-            onChange={(changeEvent) => update("email", changeEvent.target.value)}
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={
-              errors.email ? fieldId("email-error") : workEmailHint ? fieldId("email-hint") : undefined
-            }
-            className={`${inputClasses} ${errors.email ? "border-[#b3243b]" : ""}`}
-          />
-          {errors.email ? (
-            <p id={fieldId("email-error")} className={errorClasses}>
-              {errors.email}
-            </p>
-          ) : workEmailHint ? (
-            <p id={fieldId("email-hint")} className="mt-1.5 text-xs text-muted">
-              {workEmailHint}
-            </p>
-          ) : null}
-        </div>
-
-        <div>
-          <label htmlFor={fieldId("phone")} className={labelClasses}>
-            Phone number
-          </label>
-          <input
-            id={fieldId("phone")}
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="+971 ..."
-            value={values.phone}
-            onChange={(changeEvent) => update("phone", changeEvent.target.value)}
-            aria-invalid={errors.phone ? true : undefined}
-            aria-describedby={errors.phone ? fieldId("phone-error") : undefined}
-            className={`${inputClasses} ${errors.phone ? "border-[#b3243b]" : ""}`}
-          />
-          {errors.phone ? (
-            <p id={fieldId("phone-error")} className={errorClasses}>
-              {errors.phone}
-            </p>
-          ) : null}
-        </div>
+        <TextField
+          id={fieldId("email")}
+          name="email"
+          type="email"
+          inputMode="email"
+          label="Work email"
+          autoComplete="email"
+          placeholder="name@company.com"
+          value={values.email}
+          error={errors.email}
+          hint={workEmailHint}
+          onChange={(value) => update("email", value)}
+        />
+        <TextField
+          id={fieldId("phone")}
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          label="Phone number"
+          autoComplete="tel"
+          placeholder="+971 ..."
+          value={values.phone}
+          error={errors.phone}
+          onChange={(value) => update("phone", value)}
+        />
       </div>
 
       <div aria-hidden="true" className="hidden">
@@ -422,7 +332,7 @@ export function InvitationForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-sm font-medium text-paper transition-colors hover:bg-[#7220c4] disabled:cursor-not-allowed disabled:opacity-70"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-sm font-medium text-paper transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-70"
       >
         {status === "submitting" ? "Sending your request…" : "Request your invitation"}
         {status === "submitting" ? null : <ArrowRightIcon />}
@@ -433,6 +343,118 @@ export function InvitationForm() {
         or added to a mailing list.
       </p>
     </form>
+  );
+}
+
+type TextFieldProps = {
+  id: string;
+  name: FieldName;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  hint?: string;
+  type?: "text" | "email" | "tel";
+  inputMode?: "text" | "email" | "tel";
+  autoComplete?: string;
+  placeholder?: string;
+};
+
+function TextField({
+  id,
+  name,
+  label,
+  value,
+  onChange,
+  error,
+  hint,
+  type = "text",
+  inputMode,
+  autoComplete,
+  placeholder,
+}: TextFieldProps) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelClasses}>
+        {label}
+      </label>
+      <input
+        id={id}
+        name={name}
+        type={type}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        value={value}
+        onChange={(changeEvent) => onChange(changeEvent.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+        className={`${inputClasses} ${error ? "border-danger" : ""}`}
+      />
+      {error ? (
+        <p id={`${id}-error`} className={errorClasses}>
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+type SelectFieldProps = {
+  id: string;
+  name: FieldName;
+  label: string;
+  value: string;
+  options: readonly string[];
+  placeholder: string;
+  onChange: (value: string) => void;
+  error?: string;
+};
+
+function SelectField({
+  id,
+  name,
+  label,
+  value,
+  options,
+  placeholder,
+  onChange,
+  error,
+}: SelectFieldProps) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelClasses}>
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          name={name}
+          value={value}
+          onChange={(changeEvent) => onChange(changeEvent.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`${inputClasses} appearance-none pr-10 ${error ? "border-danger" : ""}`}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted" />
+      </div>
+      {error ? (
+        <p id={`${id}-error`} className={errorClasses}>
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

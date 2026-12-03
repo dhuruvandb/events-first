@@ -122,11 +122,17 @@ export function UsersIcon({ className = "size-6" }: IconProps) {
   );
 }
 
-export function LayersIcon({ className = "size-6" }: IconProps) {
+/** Filled avatar silhouette (Bootstrap Icons `person-fill`, MIT). */
+export function PersonIcon({ className = "size-5" }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" className={className} {...strokeProps}>
-      <path d="m12 3.5 8.5 4.75L12 13 3.5 8.25 12 3.5Z" />
-      <path d="m3.5 12.5 8.5 4.75 8.5-4.75M3.5 16.75 12 21.5l8.5-4.75" />
+    <svg
+      viewBox="0 0 16 16"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      fill="currentColor"
+    >
+      <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6" />
     </svg>
   );
 }

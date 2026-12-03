@@ -10,14 +10,14 @@ export function SiteFooter() {
       <div className="page-shell py-14 lg:py-16">
         <div className="flex flex-col gap-10 border-b border-paper/10 pb-10 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-sm">
-            <Logo tone="light" />
+            <Logo />
             <p className="mt-5 text-sm leading-relaxed text-paper/60">
               {event.name} · {event.date}
               <br />
               {event.location} · {event.format}
             </p>
             <p className="mt-1.5 text-sm text-paper/40">Hosted by {event.host}</p>
-            <PartnerLogo tone="light" className="mt-6" />
+            <PartnerLogo className="mt-6" />
           </div>
 
           <div className="flex flex-col gap-8 sm:flex-row sm:gap-14">

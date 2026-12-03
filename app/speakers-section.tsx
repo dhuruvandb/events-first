@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import { speakers } from "@/app/event-content";
 import { SectionHeading } from "@/app/section-heading";
-import { ChevronDownIcon, UsersIcon } from "@/app/ui-icons";
+import { ChevronDownIcon, PersonIcon } from "@/app/ui-icons";
 
 /**
  * Speaker portraits are headshots framed with headroom at the top, so an
@@ -79,8 +79,11 @@ export function SpeakersSection() {
 
           <article className="flex flex-col rounded-2xl border border-dashed border-muted/35 bg-paper p-6">
             <div className="flex items-start justify-between gap-3">
-              <span className="flex size-14 items-center justify-center rounded-full border border-dashed border-muted/40 text-muted">
-                <UsersIcon className="size-5" />
+              <span
+                aria-hidden="true"
+                className="flex size-14 items-end justify-center overflow-hidden rounded-full border border-dashed border-muted/40 bg-midnight text-paper/90"
+              >
+                <PersonIcon className="size-[4.5rem] shrink-0 translate-y-4" />
               </span>
               <span className="rounded-full border border-mist bg-mist/50 px-2.5 py-1 text-[0.52rem] font-medium tracking-[0.16em] text-muted uppercase">
                 Guest speaker

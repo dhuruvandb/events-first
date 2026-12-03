@@ -178,17 +178,6 @@ const SESSION_TITLES: Record<Area["session"], string> = {
   closing: "Executive discussion, key takeaways and closing",
 };
 
-export function sessionTitle(session: Area["session"]) {
-  return SESSION_TITLES[session];
-}
-
-export function isComplete(answers: Answers): answers is Record<AreaId, number> {
-  return AREAS.every((area) => {
-    const value = answers[area.id];
-    return typeof value === "number" && value >= 1 && value <= 4;
-  });
-}
-
 export function scoreAnswers(answers: Answers): MaturityProfile {
   const areas: AreaScore[] = AREAS.map((area) => {
     const raw = answers[area.id];
@@ -216,7 +205,7 @@ export function scoreAnswers(answers: Answers): MaturityProfile {
     if (agendaFit.some((entry) => entry.session === gap.session)) continue;
     agendaFit.push({
       session: gap.session,
-      title: sessionTitle(gap.session),
+      title: SESSION_TITLES[gap.session],
       reason: `${gap.name} is your clearest opportunity — this session addresses it directly.`,
     });
   }
@@ -244,8 +233,4 @@ export function buildNarrative(profile: MaturityProfile): string {
   }
 
   return `Your responses place you at the ${profile.stageLabel.toLowerCase()} stage, scoring ${profile.score} out of 4 and moving towards ${profile.nextStageLabel.toLowerCase()}. The clearest opportunities are ${weakest.name.toLowerCase()} and ${second.name.toLowerCase()}, while ${strengthNames} already stand out as strengths. Organisations at the next stage rarely differ in ambition — they differ in applying the same criteria every cycle.`;
-}
-
-export function buildActions(profile: MaturityProfile): string[] {
-  return profile.gaps.map((gap) => gap.ahead);
 }
