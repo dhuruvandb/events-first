@@ -124,6 +124,32 @@ Inter is loaded through `next/font/google` (weights 200/400/500 via the variable
 fallback chain is `"Aptos", ui-sans-serif, system-ui, …`, so an offline build can drop `next/font`
 without changing the layout.
 
+## Deploying
+
+The app is a standard Next.js App Router project and deploys to Vercel with no extra
+configuration. It is **not** eligible for `output: "export"` — the maturity check uses a
+Server Action to call the model, so it needs a Node runtime.
+
+1. Import the repository at [vercel.com/new](https://vercel.com/new). The framework preset,
+   build command and output directory are detected automatically.
+2. Add the environment variables from `.env.example` under **Settings → Environment Variables**,
+   scoped to Production *and* Preview:
+
+   | Variable | Required | Notes |
+   | --- | --- | --- |
+   | `NEXT_PUBLIC_SITE_URL` | yes | Deployed origin, no trailing slash. Drives `metadataBase`. |
+   | `AI_API_KEY` | no | Without it the maturity check uses the deterministic narrative. |
+   | `AI_BASE_URL` | no | Defaults to DeepSeek; must include `/v1`. |
+   | `AI_MODEL` | no | Defaults to `deepseek-chat`. |
+   | `NEXT_PUBLIC_INVITATION_ENDPOINT` | no | While unset, the form falls back to a mailto. |
+
+3. On the first deploy the domain is not yet known, so leave `NEXT_PUBLIC_SITE_URL` empty or
+   set it to the assigned `*.vercel.app` origin, then **redeploy** once you know it. Social
+   share images resolve against this value, so a stale value breaks link previews.
+
+`aiEnabled` is resolved at build time, so changing `AI_API_KEY` requires a redeploy rather than
+just a restart.
+
 ## Scripts
 
 - `npm run dev` — development server
