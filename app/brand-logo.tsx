@@ -1,34 +1,26 @@
+import Image from "next/image";
+
 import { partner } from "@/app/event-content";
 
 type LogoProps = {
   className?: string;
+  /** Use "light" on dark backgrounds; the mark is purple, so it sits on a white plate. */
   tone?: "dark" | "light";
 };
 
-/**
- * Code-drawn IFS Copperleaf wordmark.
- * Swap point: when the official lockup arrives, replace the inner spans with a
- * single <Image src="/ifs-copperleaf.svg" alt="" /> and keep the aria-label.
- */
 export function Logo({ className = "", tone = "dark" }: LogoProps) {
-  const ink = tone === "light" ? "text-paper" : "text-midnight";
+  const plate = tone === "light" ? "bg-white px-2.5 py-1.5" : "bg-transparent";
 
   return (
-    <span
-      role="img"
-      aria-label="IFS Copperleaf"
-      className={`inline-flex shrink-0 items-baseline gap-2.5 ${ink} ${className}`}
-    >
-      <span
-        aria-hidden="true"
-        className="text-[1.3rem] leading-none font-medium tracking-[0.24em]"
-      >
-        IFS
-      </span>
-      <span aria-hidden="true" className="h-[1.15rem] w-px self-center bg-current opacity-30" />
-      <span aria-hidden="true" className="text-[1rem] leading-none font-light tracking-[0.04em]">
-        Copperleaf
-      </span>
+    <span className={`inline-flex shrink-0 items-center rounded-md ${plate} ${className}`}>
+      <Image
+        src="/ifs-copper-leaf.png"
+        alt="IFS Copperleaf"
+        width={600}
+        height={136}
+        priority
+        className="h-5 w-auto sm:h-6"
+      />
     </span>
   );
 }

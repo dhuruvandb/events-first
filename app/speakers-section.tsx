@@ -4,6 +4,38 @@ import { speakers } from "@/app/event-content";
 import { SectionHeading } from "@/app/section-heading";
 import { ChevronDownIcon, UsersIcon } from "@/app/ui-icons";
 
+/**
+ * Speaker portraits are headshots framed with headroom at the top, so an
+ * `object-cover` square crop anchored to the top edge keeps the full head and
+ * trims the shoulders — the correct framing for an avatar.
+ *
+ * Bump this whenever a file in /public is replaced in place: the optimiser and
+ * the browser both cache by URL, so the query string is what invalidates them.
+ */
+const PORTRAIT_VERSION = 2;
+
+function SpeakerAvatar({ speaker }: { speaker: (typeof speakers)[number] }) {
+  return (
+    <div className="rounded-full bg-linear-to-br from-midnight via-midnight to-accent p-[1.5px]">
+      {speaker.image ? (
+        <div className="relative size-14 overflow-hidden rounded-full bg-midnight">
+          <Image
+            src={`${speaker.image}?v=${PORTRAIT_VERSION}`}
+            alt=""
+            fill
+            sizes="56px"
+            className="object-cover object-top"
+          />
+        </div>
+      ) : (
+        <span className="flex size-14 items-center justify-center rounded-full bg-midnight text-[0.8rem] font-medium tracking-[0.12em] text-paper">
+          {speaker.initials}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function SpeakersSection() {
   return (
     <section id="speakers" aria-labelledby="speakers-heading" className="section bg-paper">
@@ -22,21 +54,7 @@ export function SpeakersSection() {
               className="flex flex-col rounded-2xl border border-mist bg-paper p-6"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="rounded-full bg-linear-to-br from-midnight via-midnight to-accent p-[1.5px]">
-                  {speaker.image ? (
-                    <Image
-                      src={speaker.image}
-                      alt=""
-                      width={56}
-                      height={56}
-                      className="size-14 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex size-14 items-center justify-center rounded-full bg-midnight text-[0.8rem] font-medium tracking-[0.12em] text-paper">
-                      {speaker.initials}
-                    </span>
-                  )}
-                </div>
+                <SpeakerAvatar speaker={speaker} />
                 <span className="rounded-full border border-accent/15 bg-accent-soft px-2.5 py-1 text-[0.52rem] font-medium tracking-[0.16em] text-accent uppercase">
                   {speaker.role}
                 </span>
@@ -47,13 +65,15 @@ export function SpeakersSection() {
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted">{speaker.title}</p>
 
-              <details className="group mt-5 border-t border-mist pt-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[0.8rem] font-medium text-midnight [&::-webkit-details-marker]:hidden">
-                  Read bio
-                  <ChevronDownIcon className="size-4 text-muted transition-transform duration-200 group-open:rotate-180" />
-                </summary>
-                <p className="mt-3 text-[0.82rem] leading-relaxed text-muted">{speaker.bio}</p>
-              </details>
+              <div className="mt-auto pt-5">
+                <details className="group border-t border-mist pt-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-[0.8rem] font-medium text-midnight [&::-webkit-details-marker]:hidden">
+                    Read bio
+                    <ChevronDownIcon className="size-4 text-muted transition-transform duration-200 group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-3 text-[0.82rem] leading-relaxed text-muted">{speaker.bio}</p>
+                </details>
+              </div>
             </article>
           ))}
 

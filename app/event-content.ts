@@ -7,7 +7,7 @@ export type Speaker = {
   title: string;
   initials: string;
   bio: string;
-  /** Drop an official headshot path in here to replace the monogram avatar. */
+  /** Headshot path under /public. Falls back to the monogram avatar when absent. */
   image?: string;
 };
 
@@ -66,6 +66,7 @@ export const partner = {
 
 export const navLinks = [
   { href: "#overview", label: "Overview" },
+  { href: "#maturity", label: "Maturity Check" },
   { href: "#takeaways", label: "Key Takeaways" },
   { href: "#speakers", label: "Speakers" },
   { href: "#agenda", label: "Agenda" },
@@ -101,6 +102,7 @@ export const speakers: Speaker[] = [
     name: "Andy Sutherland",
     title: "EVP APJMEA · IFS Copperleaf",
     initials: "AS",
+    image: "/andy-sutherland.jpeg",
     bio: "Andy brings over 30 years of leadership experience across the energy and technology sectors, with deep expertise in oil and gas, renewable energy and enterprise software. Throughout his career, he has led high-performing global teams, driving business growth and helping organisations improve asset performance through digital innovation. As EVP for APJMEA at IFS Copperleaf, Andy draws on his extensive regional experience to build strategic partnerships and help asset-intensive organisations navigate complex challenges and achieve long-term business value.",
   },
   {
@@ -109,6 +111,7 @@ export const speakers: Speaker[] = [
     name: "Dylan Behrmann",
     title: "Sales Director, Middle East · IFS Copperleaf",
     initials: "DB",
+    image: "/dylan-behrmann.jpeg",
     bio: "Dylan brings extensive experience in enterprise technology and asset management, supporting organisations across the energy, petrochemical and mining sectors. Prior to joining IFS Copperleaf, he worked at Hitachi Energy, helping asset-intensive businesses address complex operational challenges through digital transformation. As Sales Director for the Middle East at IFS Copperleaf, Dylan focuses on building strategic customer partnerships and helping organisations optimise capital investments, improve asset performance and make more confident, data-driven decisions.",
   },
   {
@@ -117,6 +120,7 @@ export const speakers: Speaker[] = [
     name: "Brad Hocking",
     title: "Director Consulting Delivery, APJMEA · IFS Copperleaf",
     initials: "BH",
+    image: "/brad-hocking.jpeg",
     bio: "Brad brings over 13 years of experience in reliability engineering, systems engineering and asset management, with expertise spanning data analytics, financial management, risk management and software development. Throughout his career, he has helped organisations address complex asset challenges through practical, data-driven approaches. As Director of Consulting Delivery for APJMEA at IFS Copperleaf, Brad leads customer engagements across the region, helping organisations strengthen investment planning, optimise asset performance and deliver measurable business value.",
   },
 ];
